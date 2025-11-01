@@ -1,0 +1,41 @@
+services:
+  timescale:
+    image: timescale/timescaledb-ha:pg14-latest
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_PASSWORD=123456
+      - POSTGRES_DB=carparkdb
+    volumes:
+      - timescaledb:/home/postgres/pgdata/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready']
+      interval: 2s
+      retries: 15
+    networks:
+      - carpark-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    ports:
+      - '3000:3000'
+    environment:
+      - DATABASE_URL=postgresql://postgres:123456@timescale:5432/carparkdb
+      - PORT=3000
+      - SECRET=50&My*AJU!]{8v*SNi03x;1Z7btcMZ
+    depends_on:
+      timescale:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - carpark-network
+
+volumes:
+  timescaledb: {}
+
+networks:
+  carpark-network:
+    driver: bridge
