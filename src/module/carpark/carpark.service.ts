@@ -123,7 +123,7 @@ export class CarparkService {
     );
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async updateCarparkAvailability() {
     const res = await lastValueFrom(
       this.httpService.get(AppConfig.carparkDataUrl),
